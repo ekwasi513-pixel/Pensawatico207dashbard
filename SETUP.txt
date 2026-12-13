@@ -1,0 +1,45 @@
+PENSAWATICO WEBSITE — PUBLIC MEMBER REGISTRATION
+
+HOW MEMBERS REGISTER
+Anyone can open the website and submit their name, phone (optional), ministry/group (optional; choose from Pastor, Elders, Media Team, and other church groups), and a note (optional). No account, email address, or password is required. New requests wait for church admin review. Approving a request adds the person to the member directory. The dashboard shows approved member and pending registration totals for each ministry/group.
+
+STAFF ACCESS
+Church staff use the “Church staff sign-in” link to access the dashboard, attendance, reports, settings, and application approvals. The public form cannot read church records or other applications.
+
+FILES
+index.html                         Website page
+styles.css                         Website design
+script.js                          Public form, staff sign-in, and sync
+supabase-config.js                 Supabase project URL and publishable key
+supabase-setup.sql                 Shared church data and admin access rules
+supabase-public-registration.sql   Public insert-only registration table and RLS rules
+
+TURN ON PUBLIC REGISTRATION
+1. In Supabase, open SQL Editor and run all of supabase-public-registration.sql.
+2. Redeploy the updated website files together to your Vercel site. Keep supabase-config.js with the correct project URL and publishable key.
+3. Open the website in a private/incognito browser window to view the public registration form. Staff use the staff sign-in link.
+4. Authorized staff review pending applications on the dashboard. Approving an application adds it to the directory; declining marks it declined.
+
+PRIVACY
+The public role can only insert a pending registration. It cannot read or edit registrations, member records, attendance, reports, or settings. Only authorized church admins can review applications. Member registration does not ask for email or password. The separate Paystack dues checkout asks for an email so Paystack can issue its receipt; no account or password is needed.
+
+GHANA ONLINE DUES PAYMENTS (PAYSTACK)
+The public page offers GHS 10 monthly dues. Members enter their name, email, phone, and the month they are paying for, then continue to Paystack checkout. Ghana mobile money and card checkout are enabled. A payment is shown as paid only after Paystack verifies it. Staff can see the latest verified payment records on the dashboard.
+
+REQUIRED ONE-TIME SETUP
+1. Create/activate your PENSAWATICO merchant account with Paystack for Ghana. Start with Paystack test keys and complete a test payment before switching to live keys.
+2. In Supabase SQL Editor, run supabase-dues-payments.sql.
+3. Deploy the two Supabase Edge Functions in supabase/functions/dues-payment and supabase/functions/paystack-webhook. The supplied supabase/config.toml sets these functions to accept the public checkout and Paystack webhook.
+4. In Supabase Dashboard → Edge Functions → Secrets, add these server-only secrets:
+   PAYSTACK_SECRET_KEY = your Paystack test or live secret key
+   PAYSTACK_WEBHOOK_SECRET = the webhook signing secret from Paystack Developers settings
+   DUES_AMOUNT_GHS = 10
+   DUES_PERIOD_LABEL = Monthly dues
+   APP_URL = https://pensawati-wn1h.vercel.app
+   Never add either Paystack secret to supabase-config.js or send it in chat.
+5. In Paystack Dashboard → Developers → API Configuration, set the webhook URL to https://renoqdjvpapdtpqrkgcl.supabase.co/functions/v1/paystack-webhook.
+6. Redeploy the website files to Vercel. Keep supabase-config.js with the existing Supabase URL and publishable key.
+7. Test with Paystack test mode, then use live keys only after the test checkout and dashboard confirmation work.
+
+DEPLOYING FUNCTIONS
+From the website folder, use the Supabase CLI: run supabase login, then supabase link --project-ref renoqdjvpapdtpqrkgcl. Deploy with supabase functions deploy dues-payment and supabase functions deploy paystack-webhook. The CLI reads supabase/config.toml. Keep the payment function files and SQL migration in the website bundle/source folder.
